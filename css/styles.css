@@ -1,0 +1,918 @@
+/* ================================================
+   CyberShield — Dashboard de Ciberseguridad
+   Estilos Avanzados CSS3
+   Metodología BEM
+   Fuente: Roboto Mono
+   ================================================ */
+
+/* -----------------------------------------------
+   0. CUSTOM PROPERTIES
+   ----------------------------------------------- */
+:root {
+    /* Paleta Cyber */
+    --cy-bg-deep:        #05080f;
+    --cy-bg-panel:       #0b1120;
+    --cy-bg-card:        #0f1729;
+    --cy-border:         #1a2744;
+    --cy-border-glow:    #00e5ff33;
+    --cy-accent:         #00e5ff;
+    --cy-accent-dim:     #00e5ff88;
+    --cy-green:          #39ff14;
+    --cy-red:            #ff1744;
+    --cy-orange:         #ff9100;
+    --cy-yellow:         #ffea00;
+    --cy-text:           #c8d6e5;
+    --cy-text-dim:       #5a6e85;
+    --cy-white:          #eaf0f6;
+
+    /* Risk colours */
+    --risk-critico:      #ff1744;
+    --risk-alto:         #ff9100;
+    --risk-medio:        #ffea00;
+    --risk-bajo:         #39ff14;
+
+    /* Clip-paths */
+    --clip-hex:          polygon(5% 0%, 95% 0%, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0% 95%, 0% 5%);
+    --clip-open:         polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 100% 100%, 0% 100%, 0% 100%, 0% 0%);
+
+    /* Spacing */
+    --space-xs: 0.4rem;
+    --space-sm: 0.8rem;
+    --space-md: 1.2rem;
+    --space-lg: 2rem;
+    --space-xl: 3rem;
+
+    /* Font */
+    --font-mono: 'Roboto Mono', monospace;
+}
+
+/* -----------------------------------------------
+   1. RESET & BASE
+   ----------------------------------------------- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body.monitor {
+    font-family: var(--font-mono);
+    background: var(--cy-bg-deep);
+    color: var(--cy-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    line-height: 1.6;
+}
+
+/* -----------------------------------------------
+   2. SCAN-LINE overlay (efecto de escaneo)
+   ----------------------------------------------- */
+.monitor-scanline {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+}
+
+.monitor-scanline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--cy-accent-dim) 20%,
+        var(--cy-accent) 50%,
+        var(--cy-accent-dim) 80%,
+        transparent 100%
+    );
+    box-shadow:
+        0 0 15px var(--cy-accent),
+        0 0 40px var(--cy-accent-dim);
+    animation: scanMove 4s linear infinite;
+    opacity: 0.6;
+}
+
+@keyframes scanMove {
+    0%   { top: -3px; }
+    100% { top: 100%; }
+}
+
+/* -----------------------------------------------
+   3. LOADER — Clip-path animado
+   ----------------------------------------------- */
+.monitor-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--cy-bg-deep);
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.monitor-loader--hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.monitor-loader__shape {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--cy-accent), var(--cy-green));
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    animation: loaderMorph 2s ease-in-out infinite, loaderSpin 3s linear infinite;
+}
+
+.monitor-loader__shape--delayed {
+    position: absolute;
+    opacity: 0.3;
+    width: 130px;
+    height: 130px;
+    animation-delay: -1s;
+}
+
+@keyframes loaderMorph {
+    0%, 100% {
+        clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+    25% {
+        clip-path: polygon(50% 5%, 95% 20%, 100% 50%, 95% 80%, 50% 95%, 5% 80%, 0% 50%, 5% 20%);
+    }
+    50% {
+        clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+    }
+    75% {
+        clip-path: polygon(50% 2%, 90% 15%, 100% 50%, 90% 85%, 50% 98%, 10% 85%, 0% 50%, 10% 15%);
+    }
+}
+
+@keyframes loaderSpin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.monitor-loader__text {
+    margin-top: var(--space-lg);
+    color: var(--cy-accent);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: blinkText 1.2s step-end infinite;
+}
+
+@keyframes blinkText {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0; }
+}
+
+/* -----------------------------------------------
+   4. HEADER
+   ----------------------------------------------- */
+.monitor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    background: linear-gradient(180deg, #0d1527 0%, var(--cy-bg-deep) 100%);
+    border-bottom: 1px solid var(--cy-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.monitor-header__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.monitor-header__icon {
+    width: 44px;
+    height: 44px;
+    color: var(--cy-accent);
+    filter: drop-shadow(0 0 8px var(--cy-accent-dim));
+    flex-shrink: 0;
+}
+
+.monitor-header__icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.monitor-header__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cy-white);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px var(--cy-accent-dim);
+}
+
+.monitor-header__subtitle {
+    font-size: 0.7rem;
+    color: var(--cy-text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.monitor-header__status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.monitor-header__pulse {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cy-green);
+    box-shadow: 0 0 8px var(--cy-green);
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.5); opacity: 0.5; }
+}
+
+.monitor-header__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--cy-green);
+    letter-spacing: 2px;
+}
+
+.monitor-header__time {
+    font-size: 0.85rem;
+    color: var(--cy-accent);
+    letter-spacing: 1px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--cy-border);
+    border-radius: 4px;
+    background: var(--cy-bg-panel);
+}
+
+/* -----------------------------------------------
+   5. STATS BAR
+   ----------------------------------------------- */
+.monitor-stats {
+    display: flex;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    overflow-x: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.monitor-stats__card {
+    flex: 1 1 140px;
+    max-width: 200px;
+    text-align: center;
+    padding: var(--space-md) var(--space-lg);
+    background: var(--cy-bg-panel);
+    border: 1px solid var(--cy-border);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    clip-path: var(--clip-hex);
+    transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+}
+
+.monitor-stats__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    border-radius: inherit;
+}
+
+.monitor-stats__card--critico::before { background: var(--risk-critico); }
+.monitor-stats__card--alto::before    { background: var(--risk-alto); }
+.monitor-stats__card--medio::before   { background: var(--risk-medio); }
+.monitor-stats__card--bajo::before    { background: var(--risk-bajo); }
+.monitor-stats__card--total::before   { background: var(--cy-accent); }
+
+.monitor-stats__number {
+    display: block;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.monitor-stats__card--critico .monitor-stats__number { color: var(--risk-critico); text-shadow: 0 0 12px var(--risk-critico); }
+.monitor-stats__card--alto .monitor-stats__number    { color: var(--risk-alto);    text-shadow: 0 0 12px var(--risk-alto); }
+.monitor-stats__card--medio .monitor-stats__number   { color: var(--risk-medio);   text-shadow: 0 0 12px var(--risk-medio); }
+.monitor-stats__card--bajo .monitor-stats__number    { color: var(--risk-bajo);    text-shadow: 0 0 12px var(--risk-bajo); }
+.monitor-stats__card--total .monitor-stats__number   { color: var(--cy-accent);    text-shadow: 0 0 12px var(--cy-accent); }
+
+.monitor-stats__label {
+    display: block;
+    margin-top: var(--space-xs);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--cy-text-dim);
+}
+
+/* -----------------------------------------------
+   6. GRID DE LOGS (Cards)
+   ----------------------------------------------- */
+.monitor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--space-lg);
+    padding: 0 var(--space-lg) var(--space-xl);
+    perspective: 1200px;
+    min-height: 200px;
+}
+
+/* ---------- CARD ---------- */
+.monitor-grid__card {
+    background: var(--cy-bg-card);
+    border: 1px solid var(--cy-border);
+    padding: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+
+    /* Clip-path hexagonal / esquinas cortadas */
+    clip-path: var(--clip-hex);
+    transition:
+        clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.4s ease;
+
+    /* Glitch / teletipo entrada */
+    opacity: 0;
+    transform: translateY(30px) rotateX(8deg) scale(0.96);
+    animation: none; /* se activa por JS */
+}
+
+/* Animación de entrada teletipo/glitch */
+@keyframes cardGlitchIn {
+    0% {
+        opacity: 0;
+        transform: translateY(40px) rotateX(12deg) scale(0.92);
+        filter: blur(4px) hue-rotate(90deg);
+        clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0);
+    }
+    15% {
+        opacity: 0.6;
+        transform: translateY(-4px) rotateX(-2deg) scale(1.02);
+        filter: blur(0) hue-rotate(0deg);
+        clip-path: var(--clip-hex);
+    }
+    25% {
+        opacity: 0.3;
+        transform: translateX(-3px) rotateX(1deg) scale(1);
+        filter: blur(2px) hue-rotate(45deg);
+    }
+    40% {
+        opacity: 0.9;
+        transform: translateX(2px) rotateX(0deg) scale(1);
+        filter: blur(0);
+    }
+    50% {
+        opacity: 0.5;
+        filter: brightness(2) hue-rotate(-20deg);
+    }
+    70% {
+        opacity: 1;
+        filter: brightness(1);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0deg) scale(1);
+        filter: none;
+        clip-path: var(--clip-hex);
+    }
+}
+
+.monitor-grid__card--visible {
+    animation: cardGlitchIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Glow lateral por nivel de riesgo */
+.monitor-grid__card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.monitor-grid__card--alert-critico::before { background: var(--risk-critico); box-shadow: 0 0 14px var(--risk-critico); }
+.monitor-grid__card--alert-alto::before    { background: var(--risk-alto);    box-shadow: 0 0 14px var(--risk-alto); }
+.monitor-grid__card--alert-medio::before   { background: var(--risk-medio);   box-shadow: 0 0 10px var(--risk-medio); }
+.monitor-grid__card--alert-bajo::before    { background: var(--risk-bajo);    box-shadow: 0 0 8px var(--risk-bajo); }
+
+/* Cards CRÍTICO parpadean */
+.monitor-grid__card--alert-critico {
+    animation: cardGlitchIn 0.8s cubic-bezier(0.22,1,0.36,1) forwards,
+               criticalPulse 2.5s ease-in-out infinite 0.8s;
+}
+
+@keyframes criticalPulse {
+    0%, 100% { box-shadow: inset 0 0 0 1px var(--risk-critico), 0 0 0 transparent; }
+    50%      { box-shadow: inset 0 0 0 1px var(--risk-critico), 0 0 20px rgba(255,23,68,0.15); }
+}
+
+/* Hover 3D */
+.monitor-grid__card--hovered {
+    transform: scale(1.03) rotateX(-3deg) translateZ(10px);
+    clip-path: var(--clip-open);
+    box-shadow:
+        0 12px 40px rgba(0, 229, 255, 0.1),
+        inset 0 0 0 1px var(--cy-accent);
+    z-index: 5;
+}
+
+.monitor-grid__card--hovered::before {
+    width: 6px;
+}
+
+/* ---------- CARD INNER ---------- */
+.monitor-grid__card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-sm);
+}
+
+.monitor-grid__card-id {
+    font-size: 0.75rem;
+    color: var(--cy-text-dim);
+    letter-spacing: 1px;
+}
+
+.monitor-grid__card-risk {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 3px;
+    clip-path: polygon(8% 0%, 92% 0%, 100% 30%, 100% 70%, 92% 100%, 8% 100%, 0% 70%, 0% 30%);
+}
+
+.monitor-grid__card-risk--critico { background: var(--risk-critico); color: #fff; }
+.monitor-grid__card-risk--alto    { background: var(--risk-alto);    color: #1a1a1a; }
+.monitor-grid__card-risk--medio   { background: var(--risk-medio);   color: #1a1a1a; }
+.monitor-grid__card-risk--bajo    { background: var(--risk-bajo);    color: #1a1a1a; }
+
+.monitor-grid__card-type {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cy-white);
+    margin-bottom: var(--space-md);
+    letter-spacing: 0.5px;
+}
+
+/* Details (dl) */
+.monitor-grid__card-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+}
+
+.monitor-grid__card-field {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.monitor-grid__card-field dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--cy-text-dim);
+    min-width: 70px;
+    letter-spacing: 1px;
+}
+
+.monitor-grid__card-field dd {
+    font-size: 0.8rem;
+    color: var(--cy-text);
+    word-break: break-all;
+}
+
+/* Efecto teletipo en la IP */
+.monitor-grid__card-field dd.monitor-grid__card-ip {
+    color: var(--cy-accent);
+    font-weight: 500;
+}
+
+/* Footer */
+.monitor-grid__card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--cy-border);
+    padding-top: var(--space-sm);
+    font-size: 0.7rem;
+    color: var(--cy-text-dim);
+}
+
+.monitor-grid__card-packets {
+    color: var(--cy-accent);
+    font-weight: 600;
+}
+
+/* -----------------------------------------------
+   6b. CARD STATES — Focus / Blur (jQuery)
+   ----------------------------------------------- */
+
+/* FOCUSED: Resalte neón intenso */
+.monitor-grid__card--focused {
+    z-index: 20;
+    clip-path: var(--clip-open) !important;
+    border-color: var(--cy-accent);
+    box-shadow:
+        0 0 20px rgba(0, 229, 255, 0.3),
+        0 0 50px rgba(0, 229, 255, 0.12),
+        inset 0 0 0 1px var(--cy-accent);
+    transform: scale(1.04) translateZ(15px);
+    transition:
+        transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.4s ease,
+        clip-path 0.4s ease,
+        border-color 0.3s ease;
+}
+
+.monitor-grid__card--focused::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--cy-accent), transparent 40%, transparent 60%, var(--cy-accent));
+    opacity: 0.15;
+    z-index: -1;
+    animation: focusGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes focusGlow {
+    0%   { opacity: 0.10; }
+    100% { opacity: 0.25; }
+}
+
+/* BLURRED: Desenfoque + desaturación */
+.monitor-grid__card--blurred {
+    filter: blur(2.5px) saturate(0.3) brightness(0.5);
+    transform: scale(0.96);
+    pointer-events: none;
+    transition:
+        filter 0.4s ease,
+        transform 0.4s ease,
+        opacity 0.4s ease;
+}
+
+/* -----------------------------------------------
+   6c. PANEL DE ANÁLISIS DETALLADO
+   ----------------------------------------------- */
+
+.monitor-analysis {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    font-family: var(--font-mono);
+}
+
+/* Backdrop oscuro */
+.monitor-analysis__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.70);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    cursor: pointer;
+}
+
+/* Panel lateral */
+.monitor-analysis__content {
+    position: relative;
+    z-index: 2;
+    width: 480px;
+    max-width: 92vw;
+    height: 100%;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0c1428 0%, #080e1e 100%);
+    border-left: 1px solid var(--cy-accent);
+    box-shadow:
+        -4px 0 30px rgba(0, 229, 255, 0.10),
+        inset 1px 0 0 rgba(0, 229, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Línea de escaneo decorativa en el panel */
+.monitor-analysis__content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cy-accent), transparent);
+    animation: scanMove 3s linear infinite;
+    opacity: 0.5;
+    z-index: 5;
+}
+
+/* Header del panel */
+.monitor-analysis__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--cy-border);
+    gap: var(--space-sm);
+}
+
+.monitor-analysis__header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.monitor-analysis__tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 3px;
+    margin-bottom: var(--space-xs);
+    clip-path: polygon(8% 0%, 92% 0%, 100% 30%, 100% 70%, 92% 100%, 8% 100%, 0% 70%, 0% 30%);
+}
+
+.monitor-analysis__tag--critico { background: var(--risk-critico); color: #fff; }
+.monitor-analysis__tag--alto    { background: var(--risk-alto);    color: #1a1a1a; }
+.monitor-analysis__tag--medio   { background: var(--risk-medio);   color: #1a1a1a; }
+.monitor-analysis__tag--bajo    { background: var(--risk-bajo);    color: #1a1a1a; }
+
+.monitor-analysis__title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--cy-white);
+    margin-top: var(--space-xs);
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+}
+
+.monitor-analysis__subtitle {
+    font-size: 0.7rem;
+    color: var(--cy-text-dim);
+    margin-top: 2px;
+    letter-spacing: 1px;
+}
+
+/* Botón cerrar */
+.monitor-analysis__close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--cy-border);
+    border-radius: 4px;
+    color: var(--cy-text-dim);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.monitor-analysis__close:hover {
+    color: var(--cy-accent);
+    border-color: var(--cy-accent);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+}
+
+/* Body del panel */
+.monitor-analysis__body {
+    flex: 1;
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+/* Severidad */
+.monitor-analysis__severity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.monitor-analysis__severity-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--cy-text-dim);
+}
+
+.monitor-analysis__severity-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--cy-bg-card);
+    border: 1px solid var(--cy-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.monitor-analysis__severity-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 8px currentColor;
+}
+
+.monitor-analysis__severity-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Grid de campos */
+.monitor-analysis__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+.monitor-analysis__field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-sm);
+    background: rgba(15, 23, 41, 0.6);
+    border: 1px solid var(--cy-border);
+    border-radius: 4px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.monitor-analysis__field-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--cy-text-dim);
+}
+
+.monitor-analysis__field-value {
+    font-size: 0.8rem;
+    color: var(--cy-text);
+    word-break: break-all;
+}
+
+.monitor-analysis__field-value--accent {
+    color: var(--cy-accent);
+    font-weight: 600;
+    text-shadow: 0 0 6px var(--cy-accent-dim);
+}
+
+.monitor-analysis__field-value--warn {
+    color: var(--cy-orange);
+    font-weight: 500;
+}
+
+/* Contramedida */
+.monitor-analysis__counter {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(57, 255, 20, 0.03));
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    border-radius: 6px;
+    padding: var(--space-md);
+}
+
+.monitor-analysis__counter-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cy-green);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: var(--space-sm);
+}
+
+.monitor-analysis__counter-title svg {
+    flex-shrink: 0;
+    color: var(--cy-green);
+    filter: drop-shadow(0 0 4px var(--cy-green));
+}
+
+.monitor-analysis__counter-text {
+    font-size: 0.82rem;
+    color: var(--cy-text);
+    line-height: 1.7;
+}
+
+/* -----------------------------------------------
+   7. FOOTER
+   ----------------------------------------------- */
+.monitor-footer {
+    text-align: center;
+    padding: var(--space-lg);
+    border-top: 1px solid var(--cy-border);
+    margin-top: var(--space-xl);
+}
+
+.monitor-footer__text {
+    font-size: 0.7rem;
+    color: var(--cy-text-dim);
+    letter-spacing: 1px;
+}
+
+/* -----------------------------------------------
+   8. EXTRA: TELETIPO TEXT ANIMATION
+   ----------------------------------------------- */
+@keyframes typeGlitch {
+    0%   { opacity: 0; transform: translateX(-5px); filter: blur(2px); }
+    30%  { opacity: 0.5; filter: blur(0); }
+    50%  { opacity: 0.3; transform: translateX(2px); filter: hue-rotate(90deg); }
+    100% { opacity: 1; transform: translateX(0); filter: none; }
+}
+
+.monitor-grid__card-field--animate dd {
+    animation: typeGlitch 0.4s ease-out forwards;
+}
+
+/* -----------------------------------------------
+   9. SCROLLBAR CUSTOM
+   ----------------------------------------------- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--cy-bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--cy-border);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--cy-accent-dim);
+}
+
+/* -----------------------------------------------
+   10. RESPONSIVE
+   ----------------------------------------------- */
+@media (max-width: 768px) {
+    .monitor-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .monitor-header__title {
+        font-size: 1.1rem;
+    }
+
+    .monitor-grid {
+        grid-template-columns: 1fr;
+        padding: 0 var(--space-md) var(--space-lg);
+    }
+
+    .monitor-stats {
+        padding: var(--space-md);
+    }
+
+    .monitor-stats__card {
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    .monitor-stats__number {
+        font-size: 1.6rem;
+    }
+
+    /* Panel de análisis a ancho completo en móvil */
+    .monitor-analysis__content {
+        width: 100vw;
+        max-width: 100vw;
+    }
+
+    .monitor-analysis__grid {
+        grid-template-columns: 1fr;
+    }
+}

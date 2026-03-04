@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield — Monitor de Intrusiones</title>
+
+    <!-- Google Font: Roboto Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="monitor">
+
+    <!-- ============================================= -->
+    <!-- LOADER — Clip-path animado                    -->
+    <!-- ============================================= -->
+    <div class="monitor-loader" id="globalLoader">
+        <div class="monitor-loader__shape"></div>
+        <div class="monitor-loader__shape monitor-loader__shape--delayed"></div>
+        <p class="monitor-loader__text">Conectando con agentes de red&hellip;</p>
+    </div>
+
+    <!-- ============================================= -->
+    <!-- HEADER                                        -->
+    <!-- ============================================= -->
+    <header class="monitor-header">
+        <div class="monitor-header__brand">
+            <div class="monitor-header__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="44" height="44">
+                    <path d="M12 2L3 7v6c0 5.25 3.83 10.16 9 11.25C17.17 23.16 21 18.25 21 13V7l-9-5z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="monitor-header__title">CyberShield</h1>
+                <p class="monitor-header__subtitle">Dashboard de Ciberseguridad &mdash; Monitor de Intrusiones</p>
+            </div>
+        </div>
+        <div class="monitor-header__status">
+            <span class="monitor-header__pulse"></span>
+            <span class="monitor-header__label">LIVE</span>
+            <time class="monitor-header__time" id="headerClock">--:--:--</time>
+        </div>
+    </header>
+
+    <!-- ============================================= -->
+    <!-- STATS BAR                                     -->
+    <!-- ============================================= -->
+    <section class="monitor-stats" aria-label="Resumen rápido">
+        <article class="monitor-stats__card monitor-stats__card--critico">
+            <span class="monitor-stats__number" id="statCritico">0</span>
+            <span class="monitor-stats__label">Crítico</span>
+        </article>
+        <article class="monitor-stats__card monitor-stats__card--alto">
+            <span class="monitor-stats__number" id="statAlto">0</span>
+            <span class="monitor-stats__label">Alto</span>
+        </article>
+        <article class="monitor-stats__card monitor-stats__card--medio">
+            <span class="monitor-stats__number" id="statMedio">0</span>
+            <span class="monitor-stats__label">Medio</span>
+        </article>
+        <article class="monitor-stats__card monitor-stats__card--bajo">
+            <span class="monitor-stats__number" id="statBajo">0</span>
+            <span class="monitor-stats__label">Bajo</span>
+        </article>
+        <article class="monitor-stats__card monitor-stats__card--total">
+            <span class="monitor-stats__number" id="statTotal">0</span>
+            <span class="monitor-stats__label">Total Logs</span>
+        </article>
+    </section>
+
+    <!-- ============================================= -->
+    <!-- GRID PRINCIPAL DE LOGS                        -->
+    <!-- ============================================= -->
+    <main class="monitor-grid" id="logGrid" aria-label="Logs de intrusión">
+        <!-- Las cards se inyectan dinámicamente por TypeScript -->
+        <!-- Estructura BEM esperada por card:
+            <article class="monitor-grid__card monitor-grid__card--alert-NIVEL">
+                <div class="monitor-grid__card-header">
+                    <span class="monitor-grid__card-id">#ID</span>
+                    <span class="monitor-grid__card-risk monitor-grid__card-risk--NIVEL">NIVEL</span>
+                </div>
+                <h3 class="monitor-grid__card-type">Tipo de ataque</h3>
+                <dl class="monitor-grid__card-details">
+                    <div class="monitor-grid__card-field">
+                        <dt>Agente</dt><dd>valor</dd>
+                    </div>
+                    ...
+                </dl>
+                <footer class="monitor-grid__card-footer">
+                    <time>Timestamp</time>
+                    <span>Paquetes</span>
+                </footer>
+            </article>
+        -->
+    </main>
+
+    <!-- ============================================= -->
+    <!-- SCAN LINE overlay                             -->
+    <!-- ============================================= -->
+    <div class="monitor-scanline" aria-hidden="true"></div>
+
+    <!-- ============================================= -->
+    <!-- FOOTER                                        -->
+    <!-- ============================================= -->
+    <footer class="monitor-footer">
+        <p class="monitor-footer__text">&copy; 2026 CyberShield Inc. &mdash; Sistema de Monitoreo de Intrusiones v3.8.1</p>
+    </footer>
+
+    <!-- ============================================= -->
+    <!-- SCRIPTS                                       -->
+    <!-- ============================================= -->
+    <!-- jQuery (CDN) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- TypeScript compilado — Fuente de verdad (datos) -->
+    <script src="./js/data_fetcher.js"></script>
+    <!-- jQuery — Capa de experiencia (interactividad) -->
+    <script src="./js/effects.js"></script>
+</body>
+</html>

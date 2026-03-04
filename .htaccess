@@ -1,0 +1,19 @@
+AddType text/css .css
+AddType application/javascript .js
+AddType application/json .json
+AddType text/html .html
+AddType application/x-httpd-php .php
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|json)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+# Evitar que InfinityFree cachee agresivamente
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 0 seconds"
+    ExpiresByType application/javascript "access plus 0 seconds"
+</IfModule>
